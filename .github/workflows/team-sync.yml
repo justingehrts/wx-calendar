@@ -1,0 +1,25 @@
+# Sends this year's and next year's events to Justin's Weather Desk (justin-project-manager.fly.dev) every 3 hours,
+# so its Content page sees the same events as the iCal download. Runs may start late; each one sends everything,
+# so a late or skipped run is caught up by the next.
+# Needs repository secrets TURSO_DATABASE_URL, TURSO_AUTH_TOKEN (same as the backup) and TEAM_CALENDAR_KEY, which must
+# match the PM_TEAMCAL_TOKEN secret on the Fly app. This repo is public: the script never prints the file or the secrets.
+# Note: GitHub pauses scheduled workflows on repos with no activity for 60 days; re-enable them from the Actions tab.
+name: Team calendar sync
+on:
+  schedule: [{ cron: "41 */3 * * *" }]
+  workflow_dispatch:
+concurrency: { group: team-sync, cancel-in-progress: false }
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install libsql pyluach hijridate
+      - run: python scripts/push_team_calendar.py
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+          TEAM_CALENDAR_KEY: ${{ secrets.TEAM_CALENDAR_KEY }}

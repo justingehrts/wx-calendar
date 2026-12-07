@@ -49,6 +49,9 @@ secrets are present; without them it uses a local file, which is what you want o
    Turso values as *repository* secrets (GitHub > Settings > Secrets and variables > Actions); `.github/workflows/backup.yml`
    then saves a copy as a workflow artifact every night (kept 30 days; GitHub pauses scheduled runs on repos idle for 60 days).
    A backup file is a normal SQLite file; open it with any SQLite tool or restore by importing its events.
+5. **Weather Desk sync** (optional): `.github/workflows/team-sync.yml` sends this year's and next year's events to Justin's
+   Weather Desk every 3 hours. It needs the two Turso secrets plus `TEAM_CALENDAR_KEY`, which must match `PM_TEAMCAL_TOKEN`
+   on the Weather Desk's Fly app. Without that secret the job does nothing and still passes.
 
 Free tiers and limits change; check Streamlit's and Turso's current terms. The app sleeps when idle and wakes on the next visit.
 The Turso connection has been tested here only in local-file mode (all tests run against both drivers); the live connection
