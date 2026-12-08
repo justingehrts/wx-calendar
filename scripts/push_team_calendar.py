@@ -61,7 +61,13 @@ def main():
         fail(f"The Weather Desk answered {ex.code}. {hint}".strip())
     except (urllib.error.URLError, TimeoutError) as ex:
         fail(f"Could not reach the Weather Desk ({type(ex).__name__}). It may be restarting; the next run will try again.")
-    print(f"Sent {text.count('BEGIN:VEVENT')} event(s) for {years[0]}-{years[1]}. Weather Desk replied: {reply[:200]}")
+    msg = f"Sent {text.count('BEGIN:VEVENT')} event(s) for {years[0]}-{years[1]} to the Weather Desk."
+    print(f"::notice title=Team calendar synced::{msg}")                 # shown on the run's main page
+    print(f"{msg} It replied: {reply[:200]}")
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a") as f:
+            f.write(f"### Team calendar synced\n{msg}\n")
 
 
 if __name__ == "__main__":
